@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css">
+  <title>Stock Manager - Inventory Management System</title>
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="shortcut icon" type="image/png" href="img/logo.png">
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css"
+  />
+
+  <script src="tailwind.js"> </script>
+</head>
+
+<body class="bg-gray-50">
+
+  <!-- Mobile Overlay -->
+  <div id="mobileOverlay"
+    class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="fixed left-0 top-0 h-full w-72 bg-white shadow-2xl z-50 sidebar-transition -translate-x-full lg:translate-x-0 overflow-y-auto">
+
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex items-center gap-4">
+
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden">
+          <img 
+              src="img/logo.png" 
+              alt="logo"
+              class="w-10 h-10 rounded-lg object-cover bg-gray-300 p-1"
+            />
+        </div>
+
+        <div>
+          <h2 class="text-2xl font-bold text-gray-900">
+            Stock Manager
+          </h2>
+
+          <p class="text-sm text-gray-500">
+            Inventory System
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="p-4 space-y-2">
+
+      <button
+        class="nav-item w-full flex items-center gap-3 px-5 py-4 rounded-2xl bg-primary text-white"
+        data-page="dashboard">
+        <i class="ri-dashboard-line text-xl"></i>
+        <span>Dashboard</span>
+      </button>
+
+      <button
+        class="nav-item w-full flex items-center gap-3 px-5 py-4 rounded-2xl hover:bg-gray-100 text-gray-700"
+        data-page="add-product">
+        <i class="ri-add-box-line text-xl"></i>
+        <span>Add Product</span>
+      </button>
+
+      <button
+        class="nav-item w-full flex items-center gap-3 px-5 py-4 rounded-2xl hover:bg-gray-100 text-gray-700"
+        data-page="inventory">
+        <i class="ri-archive-line text-xl"></i>
+        <span>Inventory</span>
+      </button>
+
+      <button
+        class="nav-item w-full flex items-center gap-3 px-5 py-4 rounded-2xl hover:bg-gray-100 text-gray-700"
+        data-page="reports">
+        <i class="ri-bar-chart-line text-xl"></i>
+        <span>Reports</span>
+      </button>
+
+      <button
+        class="nav-item w-full flex items-center gap-3 px-5 py-4 rounded-2xl hover:bg-gray-100 text-gray-700"
+        data-page="settings">
+        <i class="ri-settings-line text-xl"></i>
+        <span>Settings</span>
+      </button>
+
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="lg:ml-72 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white border-b sticky top-0 z-30">
+
+      <div class="px-4 md:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+
+        <div class="flex items-center gap-4 w-full md:w-auto">
+
+          <button id="mobileMenuBtn"
+            class="lg:hidden p-3 rounded-xl hover:bg-gray-100">
+            <i class="ri-menu-line text-2xl"></i>
+          </button>
+
+          <div class="relative flex-1 md:flex-none">
+            <input
+              id="globalSearch"
+              type="text"
+              placeholder="Search products..."
+              class="w-full md:w-80 pl-12 py-3 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+
+            <i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 ml-auto">
+
+          <button class="relative p-3 hover:bg-gray-100 rounded-xl">
+            <i class="ri-notification-line text-2xl"></i>
+
+            <span id="notificationBadge"
+              class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+              0
+            </span>
+          </button>
+
+          <div
+            class="w-11 h-11 bg-primary rounded-2xl flex items-center justify-center text-white">
+            <i class="ri-user-line"></i>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="p-4 md:p-6 lg:p-8">
+
+      <!-- Dashboard -->
+      <div id="dashboard-page" class="page-content fade-in">
+
+        <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
+          <h1 class="text-3xl font-bold text-gray-900">
+            Dashboard
+          </h1>
+        </div>
+
+        <!-- Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200 card-hover">
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-gray-500">Total Products</p>
+                <h2 id="totalProducts" class="text-3xl font-bold mt-2">0</h2>
+              </div>
+
+              <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center">
+                <i class="ri-box-3-line text-3xl text-blue-600"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200 card-hover">
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-gray-500">Low Stock</p>
+                <h2 id="lowStockCount" class="text-3xl font-bold mt-2 text-red-600">0</h2>
+              </div>
+
+              <div class="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center">
+                <i class="ri-error-warning-line text-3xl text-red-600"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200 card-hover">
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-gray-500">Categories</p>
+                <h2 id="totalCategories" class="text-3xl font-bold mt-2 text-green-600">0</h2>
+              </div>
+
+              <div class="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center">
+                <i class="ri-grid-line text-3xl text-green-600"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200 card-hover">
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-gray-500">Inventory Value</p>
+                <h2 id="inventoryValue" class="text-3xl font-bold mt-2 text-yellow-600">₹0</h2>
+              </div>
+
+              <div class="w-14 h-14 bg-yellow-100 rounded-2xl flex items-center justify-center">
+                <i class="ri-money-rupee-circle-line text-3xl text-yellow-600"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden">
+
+          <div class="p-6 border-b flex flex-wrap items-center justify-between gap-4">
+
+            <h2 class="text-2xl font-bold">
+              Recent Products
+            </h2>
+
+            <div class="flex gap-4 flex-wrap">
+
+              <select id="categoryFilter"
+                class="border border-gray-300 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none">
+                <option value="all">All Categories</option>
+              </select>
+
+              <select id="stockFilter"
+                class="border border-gray-300 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none">
+                <option value="all">All Stock</option>
+                <option value="low">Low Stock</option>
+                <option value="normal">Normal Stock</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full">
+
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="text-left p-4">Product</th>
+                  <th class="text-left p-4">Category</th>
+                  <th class="text-left p-4">Stock</th>
+                  <th class="text-left p-4">Price</th>
+                  <th class="text-left p-4">Action</th>
+                </tr>
+              </thead>
+
+              <tbody id="productsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Product -->
+      <div id="add-product-page" class="page-content hidden fade-in">
+
+        <div class="max-w-4xl mx-auto bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-200">
+
+          <h1 class="text-3xl font-bold mb-8">
+            Add Product
+          </h1>
+
+          <form id="productForm" class="space-y-6">
+
+            <div class="grid md:grid-cols-2 gap-6">
+
+              <div>
+                <label class="block mb-2 font-medium">Product Name</label>
+
+                <input
+                  type="text"
+                  id="productName"
+                  required
+                  class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="block mb-2 font-medium">Category</label>
+
+                <select
+                  id="productCategory"
+                  required
+                  class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none">
+
+                  <option value="">Select Category</option>
+                  <option>Electronics</option>
+                  <option>Clothing</option>
+                  <option>Food & Beverages</option>
+                  <option>Sports</option>
+                  <option>Books</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block mb-2 font-medium">Stock Quantity</label>
+
+                <input
+                  type="number"
+                  id="productStock"
+                  required
+                  class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="block mb-2 font-medium">Price (₹)</label>
+
+                <input
+                  type="number"
+                  id="productPrice"
+                  required
+                  class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="block mb-2 font-medium">Brand</label>
+
+                <input
+                  type="text"
+                  id="productBrand"
+                  required
+                  class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                />
+              </div>
+
+              <div>
+                <label class="block mb-2 font-medium">Purchase Date</label>
+
+                <input
+                  type="date"
+                  id="purchaseDate"
+                  required
+                  class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary outline-none"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="bg-primary hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-semibold transition">
+              Add Product
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Inventory -->
+      <div id="inventory-page" class="page-content hidden fade-in">
+
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-200 p-6">
+
+          <h1 class="text-3xl font-bold mb-8">
+            Inventory
+          </h1>
+
+          <div id="inventoryGrid"
+            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports -->
+      <div id="reports-page" class="page-content hidden fade-in">
+
+        <div class="grid lg:grid-cols-2 gap-6">
+
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-200">
+            <h2 class="text-xl font-bold mb-6">Category Report</h2>
+            <div id="categoryChart" class="w-full h-80"></div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-200">
+            <h2 class="text-xl font-bold mb-6">Inventory Value</h2>
+            <div id="valueChart" class="w-full h-80"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div id="settings-page" class="page-content hidden fade-in">
+
+        <div class="max-w-2xl bg-white rounded-3xl p-8 shadow-sm border border-gray-200">
+
+          <h1 class="text-3xl font-bold mb-8">
+            Settings
+          </h1>
+
+          <div class="space-y-6">
+
+            <div class="flex items-center justify-between border rounded-2xl p-5">
+
+              <div>
+                <h2 class="font-semibold text-lg">
+                  Low Stock Alerts
+                </h2>
+
+                <p class="text-gray-500 text-sm">
+                  Get low stock notifications
+                </p>
+              </div>
+
+              <input type="checkbox" checked class="custom-switch" />
+            </div>
+
+            <button id="clearData"
+              class="w-full bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl font-semibold">
+              Clear All Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-6 right-6 z-50 hidden">
+
+    <div class="bg-white rounded-2xl shadow-2xl p-4 flex items-center gap-3 border toast">
+      <div id="toastIcon"></div>
+      <p id="toastMessage" class="font-medium"></p>
+    </div>
+  </div>
+
+  <!-- Chart JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
